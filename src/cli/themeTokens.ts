@@ -102,12 +102,12 @@ export const SOFT_MINT_THEME_TOKENS: Record<string, string> = {
   "--archik-border": "#bfe0cf",
   "--archik-border-strong": "#94c7ad",
 
-  "--archik-accent": "#187548",
+  "--archik-accent": "#126a40",
   "--archik-accent-bright": "#2e9e6b",
   "--archik-magenta": "#b8266f",
-  "--archik-success": "#0f7a4d",
-  "--archik-warning": "#8a5200",
-  "--archik-danger": "#b4233f",
+  "--archik-success": "#096039",
+  "--archik-warning": "#744400",
+  "--archik-danger": "#9f1d37",
 
   "--archik-node-fill": "#f6fcf9",
   "--archik-node-fill-tinted": "#ddf0e6",
@@ -123,13 +123,13 @@ export const SOFT_MINT_THEME_TOKENS: Record<string, string> = {
   "--archik-edge-filled": "#123524",
   "--archik-edge-open": "#2f4d3f",
   "--archik-edge-dim": "#5a7567",
-  "--archik-edge-async": "#187548",
+  "--archik-edge-async": "#126a40",
 
   "--archik-grid-minor": "#d3eadd",
   "--archik-grid-major": "#bfe0cf",
 
-  "--archik-selected": "#187548",
-  "--archik-selected-glow": "rgba(24, 117, 72, 0.22)",
+  "--archik-selected": "#126a40",
+  "--archik-selected-glow": "rgba(18, 106, 64, 0.22)",
 };
 
 export type ThemeName = "dark" | "light" | "soft-mint";

@@ -34,6 +34,35 @@ function contrast(a: string, b: string): number {
   return (hi! + 0.05) / (lo! + 0.05);
 }
 
+function rgb(hex: string): number[] {
+  return [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+}
+
+/** Composite `fg` at `alpha` over `bg` (what color-mix(..., transparent) paints). */
+function tint(fg: string, alpha: number, bg: string): string {
+  const f = rgb(fg);
+  const b = rgb(bg);
+  return (
+    "#" +
+    f
+      .map((v, i) =>
+        Math.round(v * alpha + b[i]! * (1 - alpha))
+          .toString(16)
+          .padStart(2, "0"),
+      )
+      .join("")
+  );
+}
+
+/** Reads the `NN%` mix of a `.archik-pill--<name>` background from the CSS. */
+function pillMix(name: string): { token: string; alpha: number } {
+  const start = css.indexOf(`.archik-pill--${name} {`);
+  const body = css.slice(start, css.indexOf("}", start));
+  const m = body.match(/background:\s*color-mix\([^,]+,\s*var\((--archik-[a-z-]+)\)\s*(\d+)%/);
+  if (!m) throw new Error(`no tinted background for pill ${name}`);
+  return { token: m[1]!, alpha: Number(m[2]) / 100 };
+}
+
 describe("soft-mint theme", () => {
   it("is a known theme name", () => {
     expect(isThemeName("soft-mint")).toBe(true);
@@ -82,9 +111,34 @@ describe("soft-mint theme", () => {
     }
   });
 
+  it("meets WCAG AA for accent text on the hover surface", () => {
+    expect(
+      contrast(T["--archik-accent"]!, T["--archik-surface-hover"]!),
+    ).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("meets WCAG AA for every pill text on its tinted background", () => {
+    const surfaces = ["--archik-canvas", "--archik-panel", "--archik-surface"];
+    for (const name of ["info", "success", "warning", "danger"]) {
+      const { token, alpha } = pillMix(name);
+      const fg = T[name === "info" ? "--archik-accent" : token]!;
+      for (const s of surfaces) {
+        const bg = tint(T[token]!, alpha, T[s]!);
+        expect(contrast(fg, bg), `pill ${name} on ${s}`).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+
+  it("keeps the focus-step hover icon at 3:1 (UI component) or better", () => {
+    for (const s of ["--archik-canvas", "--archik-panel"]) {
+      const bg = tint(T["--archik-accent"]!, 0.22, T[s]!);
+      expect(contrast(T["--archik-accent"]!, bg), s).toBeGreaterThanOrEqual(3);
+    }
+  });
+
   it("meets WCAG AA for primary and danger buttons, including hover", () => {
     expect(contrast("#ffffff", T["--archik-accent"]!)).toBeGreaterThanOrEqual(4.5);
-    expect(contrast("#ffffff", "#12603a")).toBeGreaterThanOrEqual(4.5);
+    expect(contrast("#ffffff", "#0e5633")).toBeGreaterThanOrEqual(4.5);
     expect(contrast("#ffffff", T["--archik-danger"]!)).toBeGreaterThanOrEqual(4.5);
   });
 });
