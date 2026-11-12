@@ -89,13 +89,68 @@ export const LIGHT_THEME_TOKENS: Record<string, string> = {
   "--archik-selected-glow": "rgba(37, 99, 235, 0.18)",
 };
 
-export type ThemeName = "dark" | "light";
+export const SOFT_MINT_THEME_TOKENS: Record<string, string> = {
+  "--archik-canvas": "#eaf7f0",
+  "--archik-panel": "#f6fcf9",
+  "--archik-surface": "#ddf0e6",
+  "--archik-surface-hover": "#cce7d9",
+
+  "--archik-fg": "#123524",
+  "--archik-fg-dim": "#3d5a4c",
+  "--archik-fg-muted": "#456151",
+
+  "--archik-border": "#bfe0cf",
+  "--archik-border-strong": "#94c7ad",
+
+  "--archik-accent": "#187548",
+  "--archik-accent-bright": "#2e9e6b",
+  "--archik-magenta": "#b8266f",
+  "--archik-success": "#0f7a4d",
+  "--archik-warning": "#8a5200",
+  "--archik-danger": "#b4233f",
+
+  "--archik-node-fill": "#f6fcf9",
+  "--archik-node-fill-tinted": "#ddf0e6",
+  "--archik-node-fill-frame": "#f6fcf9",
+  "--archik-node-stroke": "#123524",
+  "--archik-node-stroke-soft": "#3d5a4c",
+  "--archik-container-border": "#6f9b84",
+  "--archik-node-text": "#123524",
+  "--archik-node-text-dim": "#3d5a4c",
+  "--archik-node-caption": "#456151",
+  "--archik-node-chrome-dot": "#a9d3bd",
+
+  "--archik-edge-filled": "#123524",
+  "--archik-edge-open": "#2f4d3f",
+  "--archik-edge-dim": "#5a7567",
+  "--archik-edge-async": "#187548",
+
+  "--archik-grid-minor": "#d3eadd",
+  "--archik-grid-major": "#bfe0cf",
+
+  "--archik-selected": "#187548",
+  "--archik-selected-glow": "rgba(24, 117, 72, 0.22)",
+};
+
+export type ThemeName = "dark" | "light" | "soft-mint";
+
+export const THEME_NAMES: readonly ThemeName[] = ["dark", "light", "soft-mint"];
+
+export function isThemeName(value: string): value is ThemeName {
+  return (THEME_NAMES as readonly string[]).includes(value);
+}
+
+function tokensFor(theme: ThemeName): Record<string, string> {
+  if (theme === "light") return LIGHT_THEME_TOKENS;
+  if (theme === "soft-mint") return SOFT_MINT_THEME_TOKENS;
+  return DARK_THEME_TOKENS;
+}
 
 export function inlineThemeVars(
   svgMarkup: string,
   theme: ThemeName = "dark",
 ): string {
-  const tokens = theme === "light" ? LIGHT_THEME_TOKENS : DARK_THEME_TOKENS;
+  const tokens = tokensFor(theme);
   return svgMarkup.replace(
     /var\(--archik-([a-z0-9-]+)\)/g,
     (match, name: string) => tokens[`--archik-${name}`] ?? match,
@@ -114,7 +169,7 @@ export function injectBackground(
   svgMarkup: string,
   theme: ThemeName = "dark",
 ): string {
-  const tokens = theme === "light" ? LIGHT_THEME_TOKENS : DARK_THEME_TOKENS;
+  const tokens = tokensFor(theme);
   const bg = tokens["--archik-canvas"] ?? "#000000";
   // Use the viewBox so the rect covers the negative-origin padding
   // region too (DiagramSvg's viewBox starts at -24,-24). 100% would

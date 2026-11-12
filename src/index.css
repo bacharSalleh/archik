@@ -57,6 +57,8 @@
   --archik-status-proposed:  #6366f1;
   --archik-status-deprecated: #d97706;
 
+  --archik-suggestion-fg: #c4b5fd;
+
   color-scheme: light;
 }
 
@@ -107,7 +109,62 @@
   --archik-status-proposed:  #818cf8;
   --archik-status-deprecated: #fbbf24;
 
+  --archik-suggestion-fg: #c4b5fd;
+
   color-scheme: dark;
+}
+
+/* Soft Mint — light theme with a mint background, dark-green text and a
+   strong green accent. Text/accent pairs are tuned for WCAG AA (4.5:1) on
+   canvas, panel, surface and hover surfaces. */
+[data-theme="soft-mint"] {
+  --archik-canvas:        #eaf7f0;
+  --archik-panel:         #f6fcf9;
+  --archik-surface:       #ddf0e6;
+  --archik-surface-hover: #cce7d9;
+
+  --archik-fg:            #123524;
+  --archik-fg-dim:        #3d5a4c;
+  --archik-fg-muted:      #456151;
+
+  --archik-border:        #bfe0cf;
+  --archik-border-strong: #94c7ad;
+
+  --archik-accent:        #187548;
+  --archik-accent-bright: #2e9e6b;
+  --archik-magenta:       #b8266f;
+  --archik-success:       #0f7a4d;
+  --archik-warning:       #8a5200;
+  --archik-danger:        #b4233f;
+
+  --archik-node-fill:         #f6fcf9;
+  --archik-node-fill-tinted:  #ddf0e6;
+  --archik-node-fill-frame:   #f6fcf9;
+  --archik-node-stroke:       #123524;
+  --archik-node-stroke-soft:  #3d5a4c;
+  --archik-container-border:  #6f9b84;
+  --archik-node-text:         #123524;
+  --archik-node-text-dim:     #3d5a4c;
+  --archik-node-caption:      #456151;
+  --archik-node-chrome-dot:   #a9d3bd;
+
+  --archik-edge-filled: #123524;
+  --archik-edge-open:   #2f4d3f;
+  --archik-edge-dim:    #5a7567;
+  --archik-edge-async:  #187548;
+
+  --archik-grid-minor: #d3eadd;
+  --archik-grid-major: #bfe0cf;
+
+  --archik-selected:         #187548;
+  --archik-selected-glow:    rgba(24, 117, 72, 0.22);
+
+  --archik-status-proposed:  #4f46e5;
+  --archik-status-deprecated: #8a5200;
+
+  --archik-suggestion-fg: #6b21a8;
+
+  color-scheme: light;
 }
 
 html,
@@ -215,8 +272,14 @@ body,
   background: var(--archik-accent-bright);
   border-color: var(--archik-accent-bright);
 }
-[data-theme="light"] .archik-btn-primary {
+[data-theme="light"] .archik-btn-primary,
+[data-theme="soft-mint"] .archik-btn-primary {
   color: #ffffff;
+}
+/* The soft-mint hover is darker (white text needs 4.5:1 on it). */
+[data-theme="soft-mint"] .archik-btn-primary:hover {
+  background: #12603a;
+  border-color: #12603a;
 }
 
 .archik-btn-danger {
@@ -229,6 +292,9 @@ body,
   background: var(--archik-danger);
   color: #000000;
   border-style: solid;
+}
+[data-theme="soft-mint"] .archik-btn-danger:hover {
+  color: #ffffff;
 }
 
 .archik-pill {

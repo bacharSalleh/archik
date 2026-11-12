@@ -151,7 +151,7 @@ USAGE
 
 FLAGS
   --out <file>       output path (default diagram.svg)
-  --theme <name>     "dark" (default) or "light"
+  --theme <name>     "dark" (default), "light" or "soft-mint"
 
 NOTES
   Layout is computed by ELK on every render — no coordinates in the
@@ -170,7 +170,7 @@ USAGE
 
 FLAGS
   --out <file>       output path (default diagram.svg)
-  --theme <name>     "dark" (default) or "light"
+  --theme <name>     "dark" (default), "light" or "soft-mint"
 
 NOTES
   Foreground; Ctrl+C to stop. Prefer archik start for interactive
@@ -250,7 +250,7 @@ ARGUMENTS
 
 FLAGS
   --out <file>       also write a colour-coded SVG diff
-  --theme <name>     "dark" (default) or "light"
+  --theme <name>     "dark" (default), "light" or "soft-mint"
   --json             structured diff output for agents
 
 NOTES

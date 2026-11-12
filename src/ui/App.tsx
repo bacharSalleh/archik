@@ -1375,7 +1375,7 @@ function SuggestionBanner({
         style={{
           fontWeight: 700,
           letterSpacing: "0.04em",
-          color: "#c4b5fd",
+          color: "var(--archik-suggestion-fg)",
         }}
       >
         📝 SUGGESTION PENDING

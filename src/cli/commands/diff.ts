@@ -31,6 +31,7 @@ import {
   injectBackground,
   inlineThemeVars,
   type ThemeName,
+  isThemeName,
 } from "../themeTokens.ts";
 
 const isJson = (opts: ParsedOptions): boolean => {
@@ -67,8 +68,8 @@ export async function diffCommand(opts: ParsedOptions): Promise<number> {
     }
   }
   const themeRaw = getString(opts, "theme") ?? "dark";
-  if (themeRaw !== "dark" && themeRaw !== "light") {
-    console.error(`✗ --theme must be "dark" or "light" (got "${themeRaw}")`);
+  if (!isThemeName(themeRaw)) {
+    console.error(`✗ --theme must be "dark", "light" or "soft-mint" (got "${themeRaw}")`);
     return 1;
   }
   const theme: ThemeName = themeRaw;
