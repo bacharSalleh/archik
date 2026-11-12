@@ -59,6 +59,10 @@
 
   --archik-suggestion-fg: #c4b5fd;
 
+  /* Active "Review" toggle: purple with white text, 5.4:1 (WCAG AA). */
+  --archik-review-bg: #9333ea;
+  --archik-review-fg: #ffffff;
+
   color-scheme: light;
 }
 
@@ -110,6 +114,10 @@
   --archik-status-deprecated: #fbbf24;
 
   --archik-suggestion-fg: #c4b5fd;
+
+  /* Active "Review" toggle: purple with white text, 5.4:1 (WCAG AA). */
+  --archik-review-bg: #9333ea;
+  --archik-review-fg: #ffffff;
 
   color-scheme: dark;
 }
@@ -163,6 +171,10 @@
   --archik-status-deprecated: #8a5200;
 
   --archik-suggestion-fg: #6b21a8;
+
+  /* Active "Review" toggle: purple with white text, 5.4:1 (WCAG AA). */
+  --archik-review-bg: #9333ea;
+  --archik-review-fg: #ffffff;
 
   color-scheme: light;
 }
@@ -231,6 +243,13 @@ body,
 .archik-btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+/* Review toggle while the diff is showing. Hover keeps the purple. */
+.archik-btn.archik-btn-review-active,
+.archik-btn.archik-btn-review-active:hover {
+  background: var(--archik-review-bg);
+  color: var(--archik-review-fg);
+  border-color: var(--archik-review-bg);
 }
 
 /* Small square icon buttons inside the focus-mode control. Transparent
