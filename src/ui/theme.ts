@@ -1,11 +1,22 @@
-export type Theme = "light" | "dark";
+export type Theme = "light" | "dark" | "soft-mint";
+
+/** Every selectable theme, in selector order, with its display name. */
+export const THEMES: ReadonlyArray<{ id: Theme; label: string }> = [
+  { id: "dark", label: "Dark" },
+  { id: "light", label: "Light" },
+  { id: "soft-mint", label: "Soft Mint" },
+];
 
 const STORAGE_KEY = "archik-theme";
+
+export function isTheme(value: unknown): value is Theme {
+  return THEMES.some((t) => t.id === value);
+}
 
 export function getCurrentTheme(): Theme {
   if (typeof document === "undefined") return "dark";
   const attr = document.documentElement.getAttribute("data-theme");
-  return attr === "light" ? "light" : "dark";
+  return isTheme(attr) ? attr : "dark";
 }
 
 export function setTheme(theme: Theme): void {

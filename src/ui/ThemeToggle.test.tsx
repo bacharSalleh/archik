@@ -1,7 +1,6 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { ThemeToggle } from "./ThemeToggle.tsx";
-import * as themeModule from "./theme.ts";
 
 beforeEach(() => {
   document.documentElement.removeAttribute("data-theme");
@@ -11,47 +10,36 @@ beforeEach(() => {
 afterEach(() => {
   document.documentElement.removeAttribute("data-theme");
   localStorage.clear();
-  vi.restoreAllMocks();
 });
 
 describe("ThemeToggle", () => {
-  it("shows ☀ icon in dark mode", () => {
-    vi.spyOn(themeModule, "getCurrentTheme").mockReturnValue("dark");
+  it("lists Dark, Light and Soft Mint", () => {
     render(<ThemeToggle />);
-    expect(screen.getByRole("button").textContent).toContain("☀");
+    const labels = screen
+      .getAllByRole("option")
+      .map((o) => o.textContent);
+    expect(labels).toEqual(["Dark", "Light", "Soft Mint"]);
   });
 
-  it("shows ☾ icon in light mode", () => {
-    vi.spyOn(themeModule, "getCurrentTheme").mockReturnValue("light");
+  it("shows the current theme as selected", () => {
+    document.documentElement.setAttribute("data-theme", "soft-mint");
     render(<ThemeToggle />);
-    expect(screen.getByRole("button").textContent).toContain("☾");
+    expect(screen.getByRole("combobox")).toHaveValue("soft-mint");
   });
 
-  it("has aria-label 'Light theme' when in dark mode", () => {
-    vi.spyOn(themeModule, "getCurrentTheme").mockReturnValue("dark");
+  it("defaults to dark when no theme is set", () => {
     render(<ThemeToggle />);
-    expect(screen.getByRole("button")).toHaveAttribute(
-      "aria-label",
-      "Light theme",
+    expect(screen.getByRole("combobox")).toHaveValue("dark");
+  });
+
+  it("applies and saves the theme the user picks", () => {
+    render(<ThemeToggle />);
+    fireEvent.change(screen.getByRole("combobox"), {
+      target: { value: "soft-mint" },
+    });
+    expect(document.documentElement.getAttribute("data-theme")).toBe(
+      "soft-mint",
     );
-  });
-
-  it("has aria-label 'Dark theme' when in light mode", () => {
-    vi.spyOn(themeModule, "getCurrentTheme").mockReturnValue("light");
-    render(<ThemeToggle />);
-    expect(screen.getByRole("button")).toHaveAttribute(
-      "aria-label",
-      "Dark theme",
-    );
-  });
-
-  it("calls toggleTheme when clicked and updates the icon", () => {
-    document.documentElement.setAttribute("data-theme", "dark");
-    render(<ThemeToggle />);
-    const btn = screen.getByRole("button");
-    expect(btn.textContent).toContain("☀");
-    fireEvent.click(btn);
-    // After click: toggleTheme() switches to light → icon becomes ☾
-    expect(btn.textContent).toContain("☾");
+    expect(localStorage.getItem("archik-theme")).toBe("soft-mint");
   });
 });

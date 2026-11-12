@@ -8,6 +8,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [Unreleased]
 
 ### Added
+- **Soft Mint theme.** New light theme with a mint background, dark-green text and a green accent (WCAG AA contrast). Pick it from the theme selector in the header; the choice is saved. `archik render` and `archik diff` accept `--theme soft-mint`.
 -
 
 ### Changed

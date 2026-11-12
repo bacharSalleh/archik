@@ -15,6 +15,7 @@ import {
   injectBackground,
   inlineThemeVars,
   type ThemeName,
+  isThemeName,
 } from "../themeTokens.ts";
 
 export async function renderCommand(opts: ParsedOptions): Promise<number> {
@@ -28,8 +29,8 @@ export async function renderCommand(opts: ParsedOptions): Promise<number> {
   const file = path.relative(process.cwd(), inputAbs) || inputAbs;
   const out = getString(opts, "out") ?? "diagram.svg";
   const themeRaw = getString(opts, "theme") ?? "dark";
-  if (themeRaw !== "dark" && themeRaw !== "light") {
-    console.error(`✗ --theme must be "dark" or "light" (got "${themeRaw}")`);
+  if (!isThemeName(themeRaw)) {
+    console.error(`✗ --theme must be "dark", "light" or "soft-mint" (got "${themeRaw}")`);
     return 1;
   }
   const theme: ThemeName = themeRaw;
