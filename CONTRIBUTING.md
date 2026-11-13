@@ -1,86 +1,54 @@
 # Contributing to archik
 
-archik is a JSON-native architecture diagram tool. The YAML file is
-the source of truth, the canvas is a stateless projection, and Claude
-Code can edit the same file you do. Contributions welcome — read this
-before opening a PR.
+Thank you for helping. This page is short. The [README](./README.md) has the details.
 
-## Quick start
+## Set up
+
+You need Node.js 20 or newer, `git` and `npm`.
 
 ```bash
-git clone git@github.com:bacharSalleh/archik.git
+git clone https://github.com/bacharSalleh/archik.git
 cd archik
 npm install
-npm run dev          # Vite at http://localhost:5173 — dogfoods .archik/main.archik.yaml
+npm run dev          # canvas at http://localhost:5173
 ```
 
-## Project layout
+See [Run from source](./README.md#run-from-source) for all commands.
 
-- `src/cli/` — CLI commands (`init`, `dev`, `start`, `stop`, `status`, `validate`, `render`, `diff`, `suggest`, `skill`, `check`, `watch`).
-- `src/server/` — node:http dev server + the shared HTTP handler module mounted by both standalone and Vite plugin paths.
-- `src/render/` — React + SVG renderer. Per-shape components, edge styling, diff overlay primitives.
-- `src/layout/` — ELK adapter. Computes positions, edge routes, container padding.
-- `src/domain/` — Pure domain: Zod schema, taxonomy, command operations, diff. No React, no I/O.
-- `src/io/` — YAML/JSON parsers, exporters, browser fetch/save adapters, canvas SVG/PNG export.
-- `src/ui/` — Canvas React app: App, Toolbar, Inspectors, Breadcrumbs, FileSwitcher, ExportMenu.
-- `vite/` — Vite plugin (`archikWatch`) used in dev. Mounts the same handlers as the standalone server.
-- `bin/archik.js` — CLI entry point. Switches between the bundled `dist/cli/archik.mjs` and an in-repo `tsx` fallback.
-- `.archik/main.archik.yaml` — this project's own architecture (we dogfood the tool).
-- `.claude/skills/archik/SKILL.md` — the skill installed into user projects so Claude understands the format.
+## Branch flow
 
-## Verifying changes
+- `develop` is for work. Make your branch from `develop`.
+- Open your pull request into `develop`.
+- `main` is for releases only. See [.github/RELEASING.md](./.github/RELEASING.md).
+
+## Before you open a pull request
+
+Run these and make sure they pass:
 
 ```bash
-npm run typecheck                 # tsc -b --noEmit
-npm test                          # vitest run
-node bin/archik.js validate       # check the YAML cross-refs
-node bin/archik.js render --out /tmp/preview.svg
+npm run typecheck
+npm test
+npm run build
+node bin/archik.js validate    # after any change to .archik/*.archik.yaml
 ```
 
-The bin script prefers the bundled `dist/cli/archik.mjs` when present
-and falls back to `tsx` against `src/` when it isn't. While iterating
-on CLI code, delete `dist/` (or just don't build) so your edits take
-effect immediately.
+If you add, remove or rewire a node or edge, update `.archik/main.archik.yaml` too.
 
-## The architecture file rule
+## Commits and pull requests
 
-Any change that adds, removes, renames, or rewires a node or edge in
-this project's component graph should be reflected in
-`.archik/main.archik.yaml`. After editing, run:
+- Use conventional commits: `feat:`, `fix:`, `docs:`, `chore:`, `refactor:`, `test:`.
+- Make one logical change per pull request.
+- Fill in the [pull request template](./.github/PULL_REQUEST_TEMPLATE.md).
 
-```bash
-node bin/archik.js validate
-```
+## Add a theme
 
-The Zod schema enforces cross-references (no dangling edges, no
-parent cycles, no duplicate ids). The Claude skill at
-`.claude/skills/archik/SKILL.md` is what teaches AI contributors this
-rule — humans should follow the same one.
+Follow the steps in [Add a theme](./README.md#add-a-theme) in the README.
 
-## Commit & PR conventions
+## Report problems
 
-- **Conventional commits**: `feat:`, `fix:`, `docs:`, `chore:`,
-  `refactor:`, `style:`, `test:`. Optionally scoped:
-  `feat(canvas): …`, `fix(server): …`.
-- **One logical change per PR.** If you find an unrelated bug along
-  the way, file an issue or split into a separate PR.
-- **PR title in imperative mood**: "fix sidecar 404 on .yml extension"
-  not "fixed".
-- **Run the test plan before opening.** The PR template lists what to
-  check; actually do it.
-
-## Reporting issues
-
-- **Bugs**: use the bug report issue template. Include the version
-  (`archik --version`), the OS, and a minimal repro.
-- **Features**: use the feature request template. Concrete proposals
-  with example YAML or mocks are easier to act on than open-ended
-  ideas.
-- **Security vulnerabilities**: do **not** open a public issue. See
-  [SECURITY.md](./SECURITY.md) for the private disclosure flow.
+- Bugs and ideas: open an issue with the matching template.
+- Security problems: do not open a public issue. See [SECURITY.md](./SECURITY.md).
 
 ## License
 
-By contributing you agree that your contributions are licensed under
-the [MIT License](./LICENSE), the same license as the rest of the
-project.
+Your contribution uses the [MIT License](./LICENSE).
