@@ -9,7 +9,7 @@
       // Restore stored theme before paint to avoid flash.
       try {
         const t = localStorage.getItem("archik-theme");
-        if (t === "light" || t === "dark") {
+        if (t === "light" || t === "dark" || t === "soft-mint") {
           document.documentElement.setAttribute("data-theme", t);
         }
       } catch {}

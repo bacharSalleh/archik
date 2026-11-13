@@ -1375,7 +1375,7 @@ function SuggestionBanner({
         style={{
           fontWeight: 700,
           letterSpacing: "0.04em",
-          color: "#c4b5fd",
+          color: "var(--archik-suggestion-fg)",
         }}
       >
         📝 SUGGESTION PENDING
@@ -1445,18 +1445,10 @@ function SuggestionBanner({
         <button
           type="button"
           onClick={onReview}
-          className="archik-btn"
-          style={{
-            padding: "5px 12px",
-            fontSize: 12,
-            ...(reviewing
-              ? {
-                  background: "#a855f7",
-                  color: "white",
-                  borderColor: "#a855f7",
-                }
-              : {}),
-          }}
+          className={
+            reviewing ? "archik-btn archik-btn-review-active" : "archik-btn"
+          }
+          style={{ padding: "5px 12px", fontSize: 12 }}
         >
           {reviewing ? "Hide diff" : "Review"}
         </button>

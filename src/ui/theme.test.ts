@@ -21,6 +21,11 @@ describe("getCurrentTheme", () => {
     expect(getCurrentTheme()).toBe("light");
   });
 
+  it("returns 'soft-mint' when data-theme='soft-mint'", () => {
+    document.documentElement.setAttribute("data-theme", "soft-mint");
+    expect(getCurrentTheme()).toBe("soft-mint");
+  });
+
   it("returns 'dark' for any unrecognised attribute value", () => {
     document.documentElement.setAttribute("data-theme", "auto");
     expect(getCurrentTheme()).toBe("dark");
@@ -38,6 +43,15 @@ describe("setTheme", () => {
     expect(localStorage.getItem("archik-theme")).toBe("dark");
   });
 
+  it("sets and persists soft-mint", () => {
+    setTheme("soft-mint");
+    expect(document.documentElement.getAttribute("data-theme")).toBe(
+      "soft-mint",
+    );
+    expect(localStorage.getItem("archik-theme")).toBe("soft-mint");
+    expect(getCurrentTheme()).toBe("soft-mint");
+  });
+
   it("reflects the new value immediately via getCurrentTheme", () => {
     setTheme("light");
     expect(getCurrentTheme()).toBe("light");
@@ -49,6 +63,11 @@ describe("toggleTheme", () => {
     setTheme("dark");
     expect(toggleTheme()).toBe("light");
     expect(getCurrentTheme()).toBe("light");
+  });
+
+  it("switches from soft-mint to dark", () => {
+    setTheme("soft-mint");
+    expect(toggleTheme()).toBe("dark");
   });
 
   it("switches from light to dark and returns 'dark'", () => {
