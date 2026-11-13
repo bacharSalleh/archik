@@ -25,34 +25,49 @@
 
 ## What is archik?
 
-Your architecture lives in **plain YAML**. You edit it through a **CLI**, a **validator** rejects drift before it merges, and a **live canvas** renders it in the browser. AI agents — Claude Code, or anything that speaks MCP — read the same YAML as the map of your system, so they reason about structure instead of guessing from filenames.
+archik keeps your architecture in **plain YAML**. You edit it with a **CLI**. A **validator** rejects drift before it merges. A **live canvas** draws it in the browser. AI agents (Claude Code, or any tool that speaks MCP) read the same YAML as a map of your system. They reason about structure and do not guess from file names.
 
-archik focuses on code **structure**: which parts exist, how they nest, which way dependencies flow, and whether the code still agrees:
+archik is about code **structure**: which parts exist, how they nest, which way dependencies flow, and whether the code still agrees.
 
 ```
 Nodes → Nesting (parentId, sub-files) → Edges → Source code
 ```
 
-Every link is checked against the code, so the map can't quietly fall out of sync.
+## Features
 
-## Install
+- **Plain YAML model.** Nodes, edges and nesting in one file. Layout is computed, so diffs stay small.
+- **Live canvas.** Edit and review the diagram in the browser at `http://localhost:5173`.
+- **Validator and drift checks.** Check the schema, the `sourcePath`s, the import graph and governance rules.
+- **Structural smells.** Find folder import loops and oversized files, with real imports as proof.
+- **Headless SVG render.** Make diagrams in CI with `archik render`.
+- **AI integration.** A Claude Code skill and slash commands, plus an MCP server for other agents.
+- **Decision records.** Every accepted change writes a numbered markdown record that says why.
+- **Themes.** Dark (default), Light and Soft Mint, for both the canvas and SVG export. See [Themes](#themes).
+- **CI support.** A GitHub Action that posts the architecture diff on pull requests.
 
-Requires **Node.js ≥ 20**.
+## Requirements
+
+- **Node.js 20 or newer.**
+- To work on archik itself: `git` and `npm`.
+
+## Install and run
+
+### Use archik in your project
 
 ```bash
 npx archik@latest init
 ```
 
-`init` scaffolds `.archik/main.archik.yaml` and installs the Claude Code skill and `/archik:*` slash commands. As a Claude Code plugin instead:
+`init` creates `.archik/main.archik.yaml`. It also installs the Claude Code skill and the `/archik:*` slash commands. To use the Claude Code plugin instead:
 
 ```
 /plugin marketplace add bacharSalleh/archik
 /plugin install archik@archik
 ```
 
-Both paths install the same skill and commands and use the `archik` npm binary, so Node is required either way.
+Both ways install the same skill and commands. Both use the `archik` npm binary, so Node is required.
 
-## Quick start
+### Quick start
 
 ```bash
 npx archik init     # scaffold
@@ -69,17 +84,35 @@ Day to day:
 
 | You type | You get |
 | --- | --- |
-| `/archik:suggest <feature>` | A staged diagram change, shown as a green/red diff on the canvas — accept or reject |
+| `/archik:suggest <feature>` | A staged diagram change, shown as a green/red diff on the canvas. Accept or reject it. |
 | `/archik:evolve [area]` | A proposed cleaner refactor, backed by drift and smells |
 
-Already have docker-compose or Mermaid? Bootstrap from it instead of a blank canvas:
+Already have docker-compose or Mermaid? Start from it instead of a blank canvas:
 
 ```bash
 npx archik import compose --out .archik/main.archik.yaml
 npx archik import mermaid docs/architecture.mmd --out .archik/main.archik.yaml
 ```
 
-Compose services become nodes (`postgres` → `database`, `kafka` → `stream`, …), build contexts become `sourcePath`s, and `depends_on` becomes edges.
+Compose services become nodes (`postgres` → `database`, `kafka` → `stream`, …). Build contexts become `sourcePath`s. `depends_on` becomes edges.
+
+### Run from source
+
+```bash
+git clone https://github.com/bacharSalleh/archik.git
+cd archik
+npm install
+```
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Start the Vite dev server at `http://localhost:5173`. It shows this repo's own `.archik/main.archik.yaml`. |
+| `npm run build` | Build the canvas and bundle the CLI to `dist/` |
+| `npm test` | Run all tests (vitest) |
+| `npm run typecheck` | Check types with `tsc` |
+| `npm run archik -- <command>` | Run the CLI from source, for example `npm run archik -- --help` |
+
+`bin/archik.js` uses the bundle in `dist/` when it exists. Otherwise it runs the TypeScript source with `tsx`.
 
 ## The model
 
@@ -116,11 +149,11 @@ The diagram says *what*; decision records say *why*. Every staged change carries
 
 Each change is also labelled by how hard it is to undo. A **one-way door** — a new data store, queue, external system, gateway, LLM or top-level module, a removal, or a boundary move — gets its own canvas review before the build plan; if it adds data, an outside system or public traffic, its record must say how it is secured, observed and rolled back. A **two-way door** goes through one combined review of model and plan.
 
-Full schema: `npx archik schema`.
+Print the full schema with `npx archik schema`.
 
 ## Keeping the model honest
 
-A set of commands prove the diagram still matches reality, at every altitude:
+These commands check that the diagram still matches reality:
 
 ```bash
 npx archik validate            # schema + cross-file integrity + governance constraints
@@ -234,31 +267,79 @@ Every command supports `--help`; agent-facing commands support `--json`.
 
 Default file resolution: `.archik/main.archik.yaml`, falling back to the legacy `architecture.archik.yaml` (both present is an error).
 
+## Themes
+
+archik has three themes:
+
+| Theme | Id | Look |
+| --- | --- | --- |
+| Dark | `dark` | Black surfaces, white text, cyan accent. This is the default. |
+| Light | `light` | Slate text on a white canvas, blue accent |
+| Soft Mint | `soft-mint` | Light theme with a mint canvas, dark green text and a green accent |
+
+All text and accent colors are chosen to meet WCAG AA contrast (4.5:1). Soft Mint is checked on the canvas, panel, surface and hover colors.
+
+**In the canvas.** Use the **Theme** menu in the toolbar. Your choice is saved in the browser (`localStorage`, key `archik-theme`) and restored before the first paint. A theme is a `data-theme` attribute on `<html>`, and each theme is a set of `--archik-*` CSS variables in `src/index.css`.
+
+**In exported SVG.** Pass `--theme` to `render`, `watch` or `diff`. The default is `dark`.
+
+```bash
+npx archik render --out diagram.svg --theme soft-mint
+```
+
+### Add a theme
+
+1. `src/ui/theme.ts`: add the id to the `Theme` type and an entry to `THEMES`. The toolbar menu is built from `THEMES`.
+2. `src/index.css`: add a `[data-theme="<id>"]` block that sets every `--archik-*` variable. Copy an existing theme as a start.
+3. `src/cli/themeTokens.ts`: add a token map with the same values, and add the id to `ThemeName`, `THEME_NAMES` and `tokensFor`. SVG files are written outside the browser and need the values inlined.
+4. `index.html`: add the id to the list of stored themes that the inline script restores.
+5. `src/cli/index.ts`, `src/cli/help.ts` and `src/cli/commands/render.ts`: update the list of names in the `--theme` help and error text.
+6. Add tests next to the existing ones (see `src/cli/softMint.test.ts`). Check contrast for text on every surface.
+
+## Project structure
+
+```
+bin/archik.js     CLI entry point (dist bundle, or tsx fallback)
+src/cli/          CLI commands, help text and SVG theme tokens
+src/server/       Dev server and the HTTP handlers shared with Vite
+src/domain/       Pure logic: schema, validation, diff, queries, constraints, evolution
+src/drift/        Drift detection (nodes and edges vs the code)
+src/structure/    Structural smells and baselines
+src/io/           YAML/JSON, file adapters, exports, decision records
+src/layout/       ELK layout
+src/render/       React + SVG diagram renderer
+src/ui/           Canvas app: toolbar, inspectors, theme selector
+src/migrate/      Migrations for archik files between versions
+vite/             Vite plugin used by `npm run dev`
+skills/ commands/ Claude Code skill and slash commands that `init` installs
+patterns/         Pattern library for `archik patterns`
+docs/             Logo, sample model, templates and advanced topics
+.archik/          This project's own architecture
+```
+
 ## When to use it
 
-Reach for archik when a project has more than a handful of components, ships with an AI agent you want reasoning about structure, wants folder loops caught with real import evidence, or wants CI to fail on architectural drift. Skip it for one-file scripts, slide-deck diagrams (use Mermaid), or projects with no build or CI.
-
-|  | archik | Mermaid / PlantUML | Structurizr |
-| --- | --- | --- | --- |
-| Source format | Plain YAML | Custom DSL | Structurizr DSL |
-| AI-editor integration | **Skill + MCP** | None | None |
-| Structural smells from code | **Yes** | No | No |
-| Drift detection | **Yes** | No | No |
-| Decision records tied to model changes | **Yes** | No | No |
-| Governance constraints | **Yes** | No | No |
-| Validator | **Schema + cross-file + constraints** | Syntax only | Syntax only |
+Use archik when a project has more than a few components, uses an AI agent that should reason about structure, needs folder loops found with real import evidence, or needs CI to fail on architecture drift. Skip it for one-file scripts, slide-deck diagrams (use Mermaid), or projects with no build or CI.
 
 ## Contributing
 
-See [CONTRIBUTING.md](./CONTRIBUTING.md).
+Read [CONTRIBUTING.md](./CONTRIBUTING.md) first. Branch flow:
+
+- Do your work on a branch from `develop` and merge it back into `develop`.
+- `main` is for releases. A release is a version tag such as `v0.22.3`, which publishes to npm. See [.github/RELEASING.md](./.github/RELEASING.md).
+- Use conventional commits (`feat:`, `fix:`, `docs:`, …).
+
+Before you open a pull request:
 
 ```bash
-npm install
-npm run archik -- --help     # run the CLI from source
-npm test                     # vitest
 npm run typecheck
+npm test
+npm run build
+node bin/archik.js validate    # after any change to .archik/*.archik.yaml
 ```
+
+Changes that add, remove or rewire a node or edge must also update `.archik/main.archik.yaml`.
 
 ## License
 
-MIT © [Bashar](https://github.com/bacharSalleh)
+MIT © [Bashar](https://github.com/bacharSalleh). See [LICENSE](./LICENSE).
