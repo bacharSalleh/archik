@@ -323,7 +323,11 @@ Use archik when a project has more than a few components, uses an AI agent that 
 
 ## Contributing
 
-Read [CONTRIBUTING.md](./CONTRIBUTING.md) first. Branch flow:
+Read [CONTRIBUTING.md](./CONTRIBUTING.md) first.
+
+Found a bug or have an idea? [Open an issue](https://github.com/bacharSalleh/archik/issues).
+
+Branch flow:
 
 - Do your work on a branch from `develop` and merge it back into `develop`.
 - `main` is for releases. A release is a version tag such as `v0.22.3`, which publishes to npm. See [.github/RELEASING.md](./.github/RELEASING.md).
