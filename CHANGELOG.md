@@ -18,6 +18,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Fixed
 - "Review" toggle contrast now meets WCAG AA in all themes (WP-2).
 
+## [0.22.3] - 2026-12-05
+
 ## [0.22.2] - 2026-10-18
 
 
